@@ -24,6 +24,30 @@
           "value": "公式仅用正权重加数的坐标支集即可算出各维非空面的个数，并涵盖低维的和、重复支集、零权重及图中的孤立顶点。对简单多面体，用通常的 $f$ 到 $h$ 的变换还能得到普通 $h$-向量。"
         }
       },
+      "review": {
+        "boundary_cases": "Zero weights and empty families produce a point when no weight is positive. The whole polytope is included, isolated vertices are counted, and the conventional empty-face entry is outside the natural-valued index.",
+        "correspondence": {
+          "conclusion": "For every admissible dimension, the number of distinct nonempty exposed faces of that actual affine dimension equals the finite sum of global sign counts for feasible data with matching dimension.",
+          "correspondence": "The geometric count is separate from the signed sum. The target’s vertex subtype includes the whole of V, its strict relation is directed from unselected to selected components, and its transitive-closure test forbids positive length cycles.",
+          "definitions": "Equation (3) defines the weighted coordinate cross-polytope sum. The frozen manuscript and target define the active union, geometric face count and signed acyclic data used by the TrureTuring answer.",
+          "hypotheses": "Every summand has a nonempty finite coordinate support and a nonnegative real weight as in the family used in Proposition 3.3. Face dimensions range from zero to the cardinality of the positive support union.",
+          "reviewer": "site-review-ToGbr0oJgt08JIsYoBZNW0B3o__5wP0M_t2tO8qm09I",
+          "scope": "The target resolves the f-vector part of Problem 5.4 without a simplicity restriction. The ordinary h-vector for simple polytopes follows through the usual transform on paper. The first interrogative about face-poset methods has its own locator.",
+          "source_statement": "In arXiv:2608.16037v2, §5, p. 23, the final sentence of Problem 5.4 asks for formulas for the f- and h-vectors, with simple polytopes mentioned. This entry registers the f-vector part."
+        },
+        "dependencies": "The target uses Mathlib finite sets, convex hulls and pointwise sets, exposed faces, affine-space finrank, simple graph components and transitive closure. The solution imports the exact upstream theorem.",
+        "domains": "The ambient real space and the summand family are indexed by Fin n and Fin m. Supports are finite subsets and weights are real numbers.",
+        "evidence": {
+          "audit_sha256": "597bfe2d9278038ab8964b337386f790907d228fde87069e373c3c7363536037",
+          "owner_pull_request": 1,
+          "proposal_sha256": "dbf312b5c1d0afccbbf0de726d21d8cb9e6968976a065522dc3f41438d9778ee"
+        },
+        "nonvacuity": "A single positive-weight singleton coordinate support gives a segment. Its two vertices and one full face give nontrivial admissible dimensions and signed contributions.",
+        "preparer": "site-publication-00d2fd49de7cb5ff92b3b7af194b412e22f90b06",
+        "reviewer": "site-review-ToGbr0oJgt08JIsYoBZNW0B3o__5wP0M_t2tO8qm09I",
+        "source_sha256": "5d0913cf24cc757aa9535bf9b1b76954bf01ad9238aea6038997e636665533a1",
+        "target_digest": "1ce37792d63ac7f21f1b6d3e4c83823fc908ccf20d062a0bfb3693843750b695"
+      },
       "source": {
         "authors": [
           "Ziyi Dai",
@@ -38,7 +62,7 @@
         "revision": "00d2fd49de7cb5ff92b3b7af194b412e22f90b06",
         "sha256": "5d0913cf24cc757aa9535bf9b1b76954bf01ad9238aea6038997e636665533a1"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "1ce37792d63ac7f21f1b6d3e4c83823fc908ccf20d062a0bfb3693843750b695"
     }
   }
