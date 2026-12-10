@@ -9,5 +9,37 @@
   "harness_revision": "d1b183641e0034958572fd9d11ea0f424bd7d938",
   "repository": "lean4human/L4H-20261210-092358-00DF-DaiCrossPolytopeMinkowskiSumFVectors",
   "schema": "mathesis.paper-targets.v1",
-  "targets": {}
+  "targets": {
+    "proposition": {
+      "kind": "open-question",
+      "reading": {
+        "en": {
+          "statement": "Let $n,m$ be nonnegative integers and write $[n]=\\{1,\\ldots,n\\}$ and $[m]=\\{1,\\ldots,m\\}$. For each $i\\in[m]$, let $\\varnothing\\ne I_i\\subseteq[n]$ and $\\lambda_i\\in\\mathbb R_{\\ge 0}$. With $e_j$ the $j$th coordinate vector, set\n$$\nQ=\\sum_{i=1}^{m}\\lambda_i\\operatorname{conv}\\{\\pm e_j:j\\in I_i\\},\n\\qquad\nA=\\{i\\in[m]:\\lambda_i>0\\},\n\\qquad\nU=\\bigcup_{i\\in A}I_i,\\qquad d=|U|.\n$$\nThe sum is a Minkowski sum, with the empty sum understood as $\\{0\\}$. For $0\\le r\\le d$, let $f_r(Q)$ be the number of distinct nonempty exposed faces of $Q$ of affine dimension $r$, including $Q$ itself at $r=d$.\n\nIs the following formula valid for every such $Q$ and $r$?\n$$\nf_r(Q)=\\sum_{\\substack{(J,(S_i))\\ \\mathrm{feasible}\\\\ d-c=r}}2^{|T|},\n$$\nwhere feasibility, the component count $c$, and the set $T$ are defined below.",
+          "title": "Dai et al. Problem 5.4 on f-vectors of cross-polytope sums",
+          "value": "The formula computes the entire vector of nonempty face counts from the supports of the positive-weight summands. It includes lower-dimensional sums, repeated supports, zero weights and isolated graph vertices. For simple members it also gives the ordinary h-vector through the usual f-to-h transform."
+        },
+        "zh": {
+          "statement": "设 $n,m$ 为非负整数，记 $[n]=\\{1,\\ldots,n\\}$，$[m]=\\{1,\\ldots,m\\}$。对每个 $i\\in[m]$，取非空坐标支集 $I_i\\subseteq[n]$ 和权重 $\\lambda_i\\in\\mathbb R_{\\ge 0}$。令 $e_j$ 为第 $j$ 个坐标基向量，并设\n$$\nQ=\\sum_{i=1}^{m}\\lambda_i\\operatorname{conv}\\{\\pm e_j:j\\in I_i\\},\n\\qquad\nA=\\{i\\in[m]:\\lambda_i>0\\},\n\\qquad\nU=\\bigcup_{i\\in A}I_i,\\qquad d=|U|.\n$$\n这里的和为闵可夫斯基和，空和取 $\\{0\\}$。对 $0\\le r\\le d$，令 $f_r(Q)$ 为 $Q$ 的仿射维数等于 $r$ 的不同非空暴露面的个数，其中 $r=d$ 时计入 $Q$ 自身。\n\n对所有这样的 $Q$ 和 $r$，是否都有下式？\n$$\nf_r(Q)=\\sum_{\\substack{(J,(S_i))\\ \\text{可行}\\\\ d-c=r}}2^{|T|},\n$$\n其中可行条件、分量数 $c$ 和集合 $T$ 定义如下。",
+          "title": "交叉多面体闵可夫斯基和的 $f$-向量（Dai 等人第 5.4 题）",
+          "value": "公式仅用正权重加数的坐标支集即可算出各维非空面的个数，并涵盖低维的和、重复支集、零权重及图中的孤立顶点。对简单多面体，用通常的 $f$ 到 $h$ 的变换还能得到普通 $h$-向量。"
+        }
+      },
+      "source": {
+        "authors": [
+          "Ziyi Dai",
+          "Qilin Hou",
+          "Zhiyuan Liu",
+          "Warut Thawinrak",
+          "Hongyu Wang"
+        ],
+        "locator": "§5, Problem 5.4, final sentence, printed and PDF p. 23, the f-vector part. The family is defined in §1, Eq. (3), p. 2. Section 3, Proposition 3.3, p. 9, uses nonnegative real weights.",
+        "path": "README.md",
+        "prior_credit": "Dai, Hou, Liu, Thawinrak and Wang pose the face-enumeration question in Problem 5.4. TrureTuring proves the registered f-vector formula in D5.S3.Combinatorics.Geometry.CrossPolytopeFaceCounts.full_cross_polytope_face_count at revision 1161e97e2525bf5f234321685d4420c8c52f30a4.",
+        "revision": "00d2fd49de7cb5ff92b3b7af194b412e22f90b06",
+        "sha256": "5d0913cf24cc757aa9535bf9b1b76954bf01ad9238aea6038997e636665533a1"
+      },
+      "state": "preparing",
+      "target_digest": "1ce37792d63ac7f21f1b6d3e4c83823fc908ccf20d062a0bfb3693843750b695"
+    }
+  }
 }
