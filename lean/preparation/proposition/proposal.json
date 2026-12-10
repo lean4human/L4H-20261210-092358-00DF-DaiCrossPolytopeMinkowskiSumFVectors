@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Let $n,m$ be nonnegative integers and write $[n]=\\{1,\\ldots,n\\}$ and $[m]=\\{1,\\ldots,m\\}$. For each $i\\in[m]$, let $\\varnothing\\ne I_i\\subseteq[n]$ and $\\lambda_i\\in\\mathbb R_{\\ge 0}$. With $e_j$ the $j$th coordinate vector, set",
+      "id": "domain",
+      "lean_fragment": "  ∀ (n m : ℕ) (I : Fin m → Finset (Fin n)) (weights : Fin m → ℝ),\n    (∀ i, (I i).Nonempty) → (∀ i, 0 ≤ weights i) →",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Q=\\sum_{i=1}^{m}\\lambda_i\\operatorname{conv}\\{\\pm e_j:j\\in I_i\\},",
+      "id": "minkowski_sum",
+      "lean_fragment": "def daiFaceCrossHull {n : ℕ} (I : Finset (Fin n)) : Set (DaiFaceAmbient n) :=\n  convexHull ℝ {x | ∃ j ∈ I, x = Pi.single j 1 ∨ x = -Pi.single j 1}\n\n/-- The actual weighted Minkowski sum, including zero-weight summands. -/\ndef daiFaceActualQ {n m : ℕ} (I : Fin m → Finset (Fin n)) (weights : Fin m → ℝ) : Set (DaiFaceAmbient n) :=\n  ∑ i : Fin m, weights i • daiFaceCrossHull (I i)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "A=\\{i\\in[m]:\\lambda_i>0\\},\n\\qquad\nU=\\bigcup_{i\\in A}I_i,\\qquad d=|U|.\n$$\nThe sum is a Minkowski sum, with the empty sum understood as $\\{0\\}$. For $0\\le r\\le d$, let $f_r(Q)$ be the number of distinct nonempty exposed faces of $Q$ of affine dimension $r$, including $Q$ itself at $r=d$.",
+      "id": "active_support",
+      "lean_fragment": "noncomputable def daiFaceActive {m : ℕ} (weights : Fin m → ℝ) : Finset (Fin m) :=\n  Finset.univ.filter (fun i => 0 < weights i)\n\n/-- The union of the coordinate supports of the indicated summands. -/\ndef daiFaceSupport {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) : Finset (Fin n) := A.biUnion I\n",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Choose $J\\subseteq A$ and write $Z=\\bigcup_{i\\in J}I_i$ and $V=U\\setminus Z$. Choose a nonempty set $S_i\\subseteq I_i\\setminus Z$ for each $i\\in A\\setminus J$, and set $S_i=\\varnothing$ for all other indices. Put $T=\\bigcup_{i\\in A\\setminus J}S_i$.",
+      "id": "valid_choices",
+      "lean_fragment": "def daiFaceValidChoice {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) (q : DaiFaceRawData n m) : Prop :=\n  q.1 ⊆ A ∧\n  (∀ i, i ∉ daiFaceRemaining A q → q.2 i = ∅) ∧\n  (∀ i ∈ daiFaceRemaining A q, (q.2 i).Nonempty ∧ q.2 i ⊆ I i \\ daiFaceZeroSet I q)",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "On the full vertex set $V$, join two distinct coordinates if they belong to a common $S_i$ with $i\\in A\\setminus J$. Let $c$ be the number of connected components of this undirected graph, counting isolated vertices, and write $[a]$ for the component of $a\\in V$.",
+      "id": "components",
+      "lean_fragment": "abbrev DaiFaceVertex {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) (q : DaiFaceRawData n m) := {j // j ∈ daiFaceVertexSet I A q}\n\n/-- Distinct coordinates are adjacent when some remaining summand selects both. -/\ndef daiFaceEqualityGraph {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) (q : DaiFaceRawData n m) : SimpleGraph (DaiFaceVertex I A q) where\n  Adj a b := a ≠ b ∧ ∃ i ∈ daiFaceRemaining A q, a.val ∈ q.2 i ∧ b.val ∈ q.2 i\n  symm := ⟨by\n    rintro a b ⟨hne, i, hi, ha, hb⟩; exact ⟨hne.symm, i, hi, hb, ha⟩⟩\n  loopless := ⟨by intro a h; exact h.1 rfl⟩\n\n/-- Equality components, including all isolated vertices. -/\nabbrev DaiFaceComponent {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) (q : DaiFaceRawData n m) := (daiFaceEqualityGraph I A q).ConnectedComponent",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Draw a directed arc $[a]\\to[b]$ whenever some $i\\in A\\setminus J$ has $a\\in I_i\\setminus(S_i\\cup Z)$ and $b\\in S_i$. The choice $(J,(S_i))$ is feasible if the directed relation has no cycle of positive length, including a loop.",
+      "id": "strict_arcs",
+      "lean_fragment": "  ∃ i ∈ daiFaceRemaining A q, ∃ a b : DaiFaceVertex I A q, a.val ∈ I i ∧ a.val ∉ q.2 i ∧ b.val ∈ q.2 i ∧\n      (daiFaceEqualityGraph I A q).connectedComponentMk a = C ∧\n      (daiFaceEqualityGraph I A q).connectedComponentMk b = D",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For $0\\le r\\le d$, let $f_r(Q)$ be the number of distinct nonempty exposed faces of $Q$ of affine dimension $r$, including $Q$ itself at $r=d$.",
+      "id": "geometric_count",
+      "lean_fragment": "noncomputable def daiFaceGeometricCount {n m : ℕ} (I : Fin m → Finset (Fin n)) (weights : Fin m → ℝ)\n    (r : ℕ) : ℕ :=\n  Nat.card {F : Set (DaiFaceAmbient n) // F.Nonempty ∧ IsExposed ℝ (daiFaceActualQ I weights) F ∧\n    Module.finrank ℝ (affineSpan ℝ F).direction = r}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Is the following formula valid for every such $Q$ and $r$?\n$$\nf_r(Q)=\\sum_{\\substack{(J,(S_i))\\ \\mathrm{feasible}\\\\ d-c=r}}2^{|T|},\n$$\nwhere feasibility, the component count $c$, and the set $T$ are defined below.",
+      "id": "signed_count_and_equality",
+      "lean_fragment": "  exact ∑ q : DaiFaceRawData n m, if daiFaceFeasible I (daiFaceActive weights) q ∧\n      (daiFaceSupport I (daiFaceActive weights)).card - Nat.card (DaiFaceComponent I (daiFaceActive weights) q) = r\n    then 2 ^ (daiFaceSelected (daiFaceActive weights) q).card else 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n m : ℕ) (I : Fin m → Finset (Fin n)) (weights : Fin m → ℝ),\n    (∀ i, (I i).Nonempty) → (∀ i, 0 ≤ weights i) →\n    ∀ r : ℕ, r ≤ (daiFaceSupport I (daiFaceActive weights)).card →\n      daiFaceGeometricCount I weights r = daiFaceCombinatorialSum I weights r",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Each term $2^{|T|}$ counts one choice of sign per coordinate of $T$, shared by all summands that select the coordinate.",
+      "id": "shared_sign",
+      "lean_fragment": "  exact ∑ q : DaiFaceRawData n m, if daiFaceFeasible I (daiFaceActive weights) q ∧\n      (daiFaceSupport I (daiFaceActive weights)).card - Nat.card (DaiFaceComponent I (daiFaceActive weights) q) = r\n    then 2 ^ (daiFaceSelected (daiFaceActive weights) q).card else 0",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The conventional empty-face entry is $f_{-1}(Q)=1$. The target covers the $f$-vector part of Problem 5.4. It applies without a simplicity assumption.",
+      "id": "scope",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ (n m : ℕ) (I : Fin m → Finset (Fin n)) (weights : Fin m → ℝ),\n    (∀ i, (I i).Nonempty) → (∀ i, 0 ≤ weights i) →\n    ∀ r : ℕ, r ≤ (daiFaceSupport I (daiFaceActive weights)).card →\n      daiFaceGeometricCount I weights r = daiFaceCombinatorialSum I weights r",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-00d2fd49de7cb5ff92b3b7af194b412e22f90b06",
+  "reading": {
+    "en": {
+      "contribution": "The target expresses each nonempty face count as a finite signed sum over acyclic data, using the size of the active support and the number of connected components to select the dimension.",
+      "credit": "Ziyi Dai, Qilin Hou, Zhiyuan Liu, Warut Thawinrak and Hongyu Wang pose Problem 5.4. TrureTuring supplies the signed formula and its formal proof at revision 1161e97e2525bf5f234321685d4420c8c52f30a4.",
+      "motivation": "Problem 5.4 asks how to enumerate the faces of the weighted coordinate cross-polytope Minkowski sums introduced in Equation (3).",
+      "statement": "Let $n,m$ be nonnegative integers and write $[n]=\\{1,\\ldots,n\\}$ and $[m]=\\{1,\\ldots,m\\}$. For each $i\\in[m]$, let $\\varnothing\\ne I_i\\subseteq[n]$ and $\\lambda_i\\in\\mathbb R_{\\ge 0}$. With $e_j$ the $j$th coordinate vector, set\n$$\nQ=\\sum_{i=1}^{m}\\lambda_i\\operatorname{conv}\\{\\pm e_j:j\\in I_i\\},\n\\qquad\nA=\\{i\\in[m]:\\lambda_i>0\\},\n\\qquad\nU=\\bigcup_{i\\in A}I_i,\\qquad d=|U|.\n$$\nThe sum is a Minkowski sum, with the empty sum understood as $\\{0\\}$. For $0\\le r\\le d$, let $f_r(Q)$ be the number of distinct nonempty exposed faces of $Q$ of affine dimension $r$, including $Q$ itself at $r=d$.\n\nIs the following formula valid for every such $Q$ and $r$?\n$$\nf_r(Q)=\\sum_{\\substack{(J,(S_i))\\ \\mathrm{feasible}\\\\ d-c=r}}2^{|T|},\n$$\nwhere feasibility, the component count $c$, and the set $T$ are defined below.",
+      "title": "Dai et al. Problem 5.4 on f-vectors of cross-polytope sums"
+    },
+    "zh": {
+      "contribution": "此命题以全顶点集上的连通分量和无环资料表示实际的仿射维数，并用每个所选坐标的共享符号数计算各维非空面。",
+      "credit": "Ziyi Dai、Qilin Hou、Zhiyuan Liu、Warut Thawinrak 和 Hongyu Wang 提出第 5.4 题。TrureTuring 在固定提交 1161e97e2525bf5f234321685d4420c8c52f30a4 给出该面数公式和形式化证明。",
+      "motivation": "Dai 等人在第 5.4 题询问如何枚举第 (3) 式定义的坐标交叉多面体加权闵可夫斯基和的各维面。",
+      "statement": "设 $n,m$ 为非负整数，记 $[n]=\\{1,\\ldots,n\\}$，$[m]=\\{1,\\ldots,m\\}$。对每个 $i\\in[m]$，取非空坐标支集 $I_i\\subseteq[n]$ 和权重 $\\lambda_i\\in\\mathbb R_{\\ge 0}$。令 $e_j$ 为第 $j$ 个坐标基向量，并设\n$$\nQ=\\sum_{i=1}^{m}\\lambda_i\\operatorname{conv}\\{\\pm e_j:j\\in I_i\\},\n\\qquad\nA=\\{i\\in[m]:\\lambda_i>0\\},\n\\qquad\nU=\\bigcup_{i\\in A}I_i,\\qquad d=|U|.\n$$\n这里的和为闵可夫斯基和，空和取 $\\{0\\}$。对 $0\\le r\\le d$，令 $f_r(Q)$ 为 $Q$ 的仿射维数等于 $r$ 的不同非空暴露面的个数，其中 $r=d$ 时计入 $Q$ 自身。\n\n对所有这样的 $Q$ 和 $r$，是否都有下式？\n$$\nf_r(Q)=\\sum_{\\substack{(J,(S_i))\\ \\text{可行}\\\\ d-c=r}}2^{|T|},\n$$\n其中可行条件、分量数 $c$ 和集合 $T$ 定义如下。",
+      "title": "交叉多面体闵可夫斯基和的 $f$-向量（Dai 等人第 5.4 题）"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-092358-00DF-DaiCrossPolytopeMinkowskiSumFVectors",
+  "review_scope": {
+    "boundary_cases": "Zero weights and empty families produce a point when no weight is positive. The whole polytope is included, isolated vertices are counted, and the conventional empty-face entry is outside the natural-valued index.",
+    "correspondence": {
+      "conclusion": "For every admissible dimension, the number of distinct nonempty exposed faces of that actual affine dimension equals the finite sum of global sign counts for feasible data with matching dimension.",
+      "correspondence": "The geometric count is separate from the signed sum. The target’s vertex subtype includes the whole of V, its strict relation is directed from unselected to selected components, and its transitive-closure test forbids positive length cycles.",
+      "definitions": "Equation (3) defines the weighted coordinate cross-polytope sum. The frozen manuscript and target define the active union, geometric face count and signed acyclic data used by the TrureTuring answer.",
+      "hypotheses": "Every summand has a nonempty finite coordinate support and a nonnegative real weight as in the family used in Proposition 3.3. Face dimensions range from zero to the cardinality of the positive support union.",
+      "reviewer": "site-review-ToGbr0oJgt08JIsYoBZNW0B3o__5wP0M_t2tO8qm09I",
+      "scope": "The target resolves the f-vector part of Problem 5.4 without a simplicity restriction. The ordinary h-vector for simple polytopes follows through the usual transform on paper. The first interrogative about face-poset methods has its own locator.",
+      "source_statement": "In arXiv:2608.16037v2, §5, p. 23, the final sentence of Problem 5.4 asks for formulas for the f- and h-vectors, with simple polytopes mentioned. This entry registers the f-vector part."
+    },
+    "dependencies": "The target uses Mathlib finite sets, convex hulls and pointwise sets, exposed faces, affine-space finrank, simple graph components and transitive closure. The solution imports the exact upstream theorem.",
+    "domains": "The ambient real space and the summand family are indexed by Fin n and Fin m. Supports are finite subsets and weights are real numbers.",
+    "nonvacuity": "A single positive-weight singleton coordinate support gives a segment. Its two vertices and one full face give nontrivial admissible dimensions and signed contributions.",
+    "preparer": "site-publication-00d2fd49de7cb5ff92b3b7af194b412e22f90b06",
+    "reviewer": "site-review-ToGbr0oJgt08JIsYoBZNW0B3o__5wP0M_t2tO8qm09I",
+    "source_sha256": "5d0913cf24cc757aa9535bf9b1b76954bf01ad9238aea6038997e636665533a1",
+    "target_digest": "1ce37792d63ac7f21f1b6d3e4c83823fc908ccf20d062a0bfb3693843750b695"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "Ziyi Dai",
+      "Qilin Hou",
+      "Zhiyuan Liu",
+      "Warut Thawinrak",
+      "Hongyu Wang"
+    ],
+    "locator": "§5, Problem 5.4, final sentence, printed and PDF p. 23, the f-vector part. The family is defined in §1, Eq. (3), p. 2. Section 3, Proposition 3.3, p. 9, uses nonnegative real weights.",
+    "path": "README.md",
+    "prior_credit": "Dai, Hou, Liu, Thawinrak and Wang pose the face-enumeration question in Problem 5.4. TrureTuring proves the registered f-vector formula in D5.S3.Combinatorics.Geometry.CrossPolytopeFaceCounts.full_cross_polytope_face_count at revision 1161e97e2525bf5f234321685d4420c8c52f30a4.",
+    "revision": "00d2fd49de7cb5ff92b3b7af194b412e22f90b06",
+    "sha256": "5d0913cf24cc757aa9535bf9b1b76954bf01ad9238aea6038997e636665533a1"
+  },
+  "source_digest": "5d0913cf24cc757aa9535bf9b1b76954bf01ad9238aea6038997e636665533a1",
+  "sources": {
+    "README.md": {
+      "sha256": "5d0913cf24cc757aa9535bf9b1b76954bf01ad9238aea6038997e636665533a1"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib.LinearAlgebra.Dual.Lemmas\nimport Mathlib.Analysis.Convex.Exposed\nimport Mathlib.Analysis.Convex.Combination\nimport Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional\nimport Mathlib.Combinatorics.SimpleGraph.LapMatrix\nimport Mathlib.Order.Extension.Linear\nimport Mathlib.Order.Fin.Basic\nimport Mathlib.Data.Fintype.Sort\nimport Mathlib.Topology.Algebra.Module.ContinuousLinearMap.PiProd\nimport Mathlib.Analysis.Convex.Topology\nimport Mathlib.Algebra.Group.Pointwise.Set.BigOperators\n\nopen scoped BigOperators Pointwise\n\n/-- The real coordinate space with `n` coordinates. -/\nabbrev DaiFaceAmbient (n : ℕ) := Fin n → ℝ\n/-- A zero block and a selected-coordinate set for each summand. -/\nabbrev DaiFaceRawData (n m : ℕ) := Finset (Fin m) × (Fin m → Finset (Fin n))\n/-- The convex hull of the positive and negative coordinate vectors indexed by `I`. -/\ndef daiFaceCrossHull {n : ℕ} (I : Finset (Fin n)) : Set (DaiFaceAmbient n) :=\n  convexHull ℝ {x | ∃ j ∈ I, x = Pi.single j 1 ∨ x = -Pi.single j 1}\n\n/-- The actual weighted Minkowski sum, including zero-weight summands. -/\ndef daiFaceActualQ {n m : ℕ} (I : Fin m → Finset (Fin n)) (weights : Fin m → ℝ) : Set (DaiFaceAmbient n) :=\n  ∑ i : Fin m, weights i • daiFaceCrossHull (I i)\n\n/-- The indices of strictly positive weights. -/\nnoncomputable def daiFaceActive {m : ℕ} (weights : Fin m → ℝ) : Finset (Fin m) :=\n  Finset.univ.filter (fun i => 0 < weights i)\n\n/-- The union of the coordinate supports of the indicated summands. -/\ndef daiFaceSupport {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) : Finset (Fin n) := A.biUnion I\n\n/-- Coordinates belonging to at least one summand in the zero block. -/\ndef daiFaceZeroSet {n m : ℕ} (I : Fin m → Finset (Fin n)) (q : DaiFaceRawData n m) : Finset (Fin n) := daiFaceSupport I q.1\n\n/-- Active summands outside the zero block. -/\ndef daiFaceRemaining {n m : ℕ} (A : Finset (Fin m)) (q : DaiFaceRawData n m) : Finset (Fin m) := A \\ q.1\n\n/-- Every active coordinate outside the zero set, including unselected coordinates. -/\ndef daiFaceVertexSet {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) (q : DaiFaceRawData n m) : Finset (Fin n) :=\n  daiFaceSupport I A \\ daiFaceZeroSet I q\n\n/-- The union of all selected-coordinate sets of remaining summands. -/\ndef daiFaceSelected {n m : ℕ} (A : Finset (Fin m)) (q : DaiFaceRawData n m) : Finset (Fin n) := (daiFaceRemaining A q).biUnion q.2\n\n/-- The vertex type retaining every coordinate of `vertexSet`. -/\nabbrev DaiFaceVertex {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) (q : DaiFaceRawData n m) := {j // j ∈ daiFaceVertexSet I A q}\n\n/-- Distinct coordinates are adjacent when some remaining summand selects both. -/\ndef daiFaceEqualityGraph {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) (q : DaiFaceRawData n m) : SimpleGraph (DaiFaceVertex I A q) where\n  Adj a b := a ≠ b ∧ ∃ i ∈ daiFaceRemaining A q, a.val ∈ q.2 i ∧ b.val ∈ q.2 i\n  symm := ⟨by\n    rintro a b ⟨hne, i, hi, ha, hb⟩; exact ⟨hne.symm, i, hi, hb, ha⟩⟩\n  loopless := ⟨by intro a h; exact h.1 rfl⟩\n\n/-- Equality components, including all isolated vertices. -/\nabbrev DaiFaceComponent {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) (q : DaiFaceRawData n m) := (daiFaceEqualityGraph I A q).ConnectedComponent\n\n/-- A nonselected coordinate points to a selected coordinate of the same summand. -/\ndef daiFaceStrictRel {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) (q : DaiFaceRawData n m)\n    (C D : DaiFaceComponent I A q) : Prop :=\n  ∃ i ∈ daiFaceRemaining A q, ∃ a b : DaiFaceVertex I A q, a.val ∈ I i ∧ a.val ∉ q.2 i ∧ b.val ∈ q.2 i ∧\n      (daiFaceEqualityGraph I A q).connectedComponentMk a = C ∧\n      (daiFaceEqualityGraph I A q).connectedComponentMk b = D\n\n/-- The zero block is active; selections are empty elsewhere and nonempty\n    in the remaining supports. -/\ndef daiFaceValidChoice {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) (q : DaiFaceRawData n m) : Prop :=\n  q.1 ⊆ A ∧\n  (∀ i, i ∉ daiFaceRemaining A q → q.2 i = ∅) ∧\n  (∀ i ∈ daiFaceRemaining A q, (q.2 i).Nonempty ∧ q.2 i ⊆ I i \\ daiFaceZeroSet I q)\n\n/-- Valid choices whose strict component relation has no nonempty directed cycle,\n    including self-loops. -/\ndef daiFaceFeasible {n m : ℕ} (I : Fin m → Finset (Fin n)) (A : Finset (Fin m)) (q : DaiFaceRawData n m) : Prop :=\n  daiFaceValidChoice I A q ∧ ∀ C, ¬ Relation.TransGen (daiFaceStrictRel I A q) C C\n\n/-- Actual nonempty exposed subsets counted by the finrank of their affine-span direction. -/\nnoncomputable def daiFaceGeometricCount {n m : ℕ} (I : Fin m → Finset (Fin n)) (weights : Fin m → ℝ)\n    (r : ℕ) : ℕ :=\n  Nat.card {F : Set (DaiFaceAmbient n) // F.Nonempty ∧ IsExposed ℝ (daiFaceActualQ I weights) F ∧\n    Module.finrank ℝ (affineSpan ℝ F).direction = r}\n\n/-- The finite sum of global sign counts over feasible data of the specified dimension. -/\nnoncomputable def daiFaceCombinatorialSum {n m : ℕ} (I : Fin m → Finset (Fin n)) (weights : Fin m → ℝ)\n    (r : ℕ) : ℕ := by\n  classical\n  exact ∑ q : DaiFaceRawData n m, if daiFaceFeasible I (daiFaceActive weights) q ∧\n      (daiFaceSupport I (daiFaceActive weights)).card - Nat.card (DaiFaceComponent I (daiFaceActive weights) q) = r\n    then 2 ^ (daiFaceSelected (daiFaceActive weights) q).card else 0\n\ndef wishpool_target_prop : Prop :=\n  ∀ (n m : ℕ) (I : Fin m → Finset (Fin n)) (weights : Fin m → ℝ),\n    (∀ i, (I i).Nonempty) → (∀ i, 0 ≤ weights i) →\n    ∀ r : ℕ, r ≤ (daiFaceSupport I (daiFaceActive weights)).card →\n      daiFaceGeometricCount I weights r = daiFaceCombinatorialSum I weights r\n",
+    "state": "preparing",
+    "target_digest": "1ce37792d63ac7f21f1b6d3e4c83823fc908ccf20d062a0bfb3693843750b695"
+  },
+  "target_id": "proposition"
+}

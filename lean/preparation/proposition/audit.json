@@ -1,0 +1,133 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "For m equal to zero the two pointwise conditions are vacuous. For n equal to zero and m positive no supports satisfy them.",
+      "clause": "domain",
+      "conclusion": "The face count formula is asserted for every family satisfying these two pointwise conditions.",
+      "definitions": "Fin n indexes coordinates and Finset (Fin n) represents a coordinate support within that space.",
+      "dependencies": "The domain uses natural numbers, finite sets and Mathlib real numbers. Direct comparison uses Eq. (3) and Proposition 3.3.",
+      "hypotheses": "Each support is nonempty for every summand, including those with zero weight. Each weight is a nonnegative real number.",
+      "nonvacuity": "For n and m both one, the full coordinate support with weight one is an admissible family.",
+      "quantifiers": "The target quantifies over every pair of natural numbers n and m and every family indexed by Fin m.",
+      "scope_and_credit": "Dai and coauthors define the family in Eq. (3) and allow nonnegative real weights in Proposition 3.3.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "A zero-weight hull contributes the singleton origin. A sum indexed by the empty type also gives the singleton origin.",
+      "clause": "minkowski_sum",
+      "conclusion": "The sum defines the polytope whose actual exposed faces are counted on the left side of the target.",
+      "definitions": "The Lean convex hull uses Pi.single j 1 and its negative, with scalar multiplication of sets and pointwise finite addition.",
+      "dependencies": "This translation uses Mathlib convexHull and pointwise set scalar multiplication and addition.",
+      "hypotheses": "Weights are nonnegative, and every support is nonempty before taking its convex hull and scaling it.",
+      "nonvacuity": "A positive-weight summand supported on one coordinate gives a segment with two distinct endpoints.",
+      "quantifiers": "For every summand i and every coordinate j in its support, both signs of the standard coordinate vector are used.",
+      "scope_and_credit": "The weighted family is the coordinate-cross-polytope Minkowski sum from Eq. (3), p. 2.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The empty active set yields d equal to zero. Repeated supports are counted once in the union.",
+      "clause": "active_support",
+      "conclusion": "The rank bound is the actual dimension after zero summands are removed, and the whole polytope occurs at that bound.",
+      "definitions": "The filtered index set is A. The support helper takes its union of supports, and the target bounds r by that cardinality.",
+      "dependencies": "Proposition 3.2 computes dimension for positive weights. Pointwise set addition permits removing each zero-weight singleton.",
+      "hypotheses": "All weights satisfy nonnegativity, so strict positivity retains exactly the summands that can contribute to the dimension.",
+      "nonvacuity": "In two ambient coordinates a single positive summand supported on one coordinate has d equal to one.",
+      "quantifiers": "Strict positivity is tested for each summand, and the allowed dimensions include every natural r at most d.",
+      "scope_and_credit": "The dimension fact comes from Dai and coauthors. The active-set form records its use when some weights vanish.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "Selecting J equal to A makes all S_i empty and gives V and T empty, including when A itself is empty.",
+      "clause": "valid_choices",
+      "conclusion": "These validity tests give the combinatorial summation its stated zero block and coordinate selections.",
+      "definitions": "RawData stores J and one selection for each summand. The support helpers form Z from J and T from the remaining selections.",
+      "dependencies": "Finset subset, difference and indexed union implement the exact membership and cardinality operations.",
+      "hypotheses": "ValidChoice requires J within A, empty selections outside A setminus J and nonempty selections inside I_i setminus Z for the remaining indices.",
+      "nonvacuity": "For a positive singleton support, J empty and the singleton selection supply data distinct from J equal to A.",
+      "quantifiers": "The finite sum ranges over every subset candidate J and every indexed family of selections S_i.",
+      "scope_and_credit": "The decomposition into a zero block and selected coordinates comes from the TrureTuring formula for the paper question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "An unselected coordinate in V is counted as an isolated vertex. An empty vertex type yields zero components.",
+      "clause": "components",
+      "conclusion": "The component cardinality gives c and supplies the classes used by the directed relation and the dimension filter.",
+      "definitions": "Vertex is the subtype of coordinates in U setminus Z. ConnectedComponent gives the equivalence classes of graph connectivity.",
+      "dependencies": "Mathlib SimpleGraph provides loopless undirected adjacency and the ConnectedComponent quotient.",
+      "hypotheses": "For valid data each selection in a remaining summand lies in V, so the graph includes all of its selected coordinates.",
+      "nonvacuity": "For a two-coordinate support with a singleton selection and J empty, both vertices remain and both are isolated.",
+      "quantifiers": "The graph contains every coordinate in V. An edge exists when some remaining summand selects both distinct endpoints.",
+      "scope_and_credit": "The full vertex set and component statistic come from the fixed TrureTuring face-count declaration.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "One arc within a component already violates feasibility. Length zero paths give no such violation.",
+      "clause": "strict_arcs",
+      "conclusion": "The directed relation runs from the unselected component to the selected component, with no positive length cycle for feasible data.",
+      "definitions": "The vertex subtype removes Z. The membership test places the first endpoint in I_i outside S_i and the second in S_i.",
+      "dependencies": "ConnectedComponent supplies the classes and Relation.TransGen represents a nonempty chain of strict arcs.",
+      "hypotheses": "The summand must be in A setminus J. The feasible predicate also requires valid choices and excludes TransGen from a component to itself.",
+      "nonvacuity": "A single support of two coordinates and one selected coordinate gives one arc between separate components.",
+      "quantifiers": "Each arc is witnessed by a single remaining summand and an ordered pair of coordinates in the graph vertex set.",
+      "scope_and_credit": "The strict direction and acyclicity test belong to the TrureTuring answer to the f-vector question.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "For d equal to zero the single point is the total face at r equal to zero. The empty face is excluded from the subtype.",
+      "clause": "geometric_count",
+      "conclusion": "The geometric left side counts each face once as a set and includes Q itself by a zero exposing functional.",
+      "definitions": "Nat.card counts sets of ambient points satisfying F.Nonempty, IsExposed and finrank of the affine-span direction equal to r.",
+      "dependencies": "Mathlib provides IsExposed, affineSpan and Module.finrank. The pinned theorem verifies the finite counting equality via a finite data type.",
+      "hypotheses": "The argument uses the actual weighted polytope and its real affine-span dimension. All its nonempty faces are exposed.",
+      "nonvacuity": "For the segment with one positive singleton support, there are two point faces and one full one-dimensional face.",
+      "quantifiers": "For every admissible r, count every actual subset of Q satisfying the exposed-face and dimension predicates.",
+      "scope_and_credit": "The paper asks for face enumeration. The fixed Lean declaration proves the exact coefficient equality for geometric faces.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At r equal to d the full-face datum has J equal to A and one sign assignment. For r equal to zero the same filter counts point faces.",
+      "clause": "signed_count_and_equality",
+      "conclusion": "The proposition asserts equality of geometric and combinatorial natural-number counts in the positive proof direction.",
+      "definitions": "The dimension test subtracts the connected-component cardinality from d, and the summand is two to the cardinality of T.",
+      "dependencies": "Finite raw data, the support and component cardinalities and natural-number exponentiation make up the combinatorial expression.",
+      "hypotheses": "Feasible data use the full vertex set. For them c is at most the number of vertices, which is at most d, so natural subtraction agrees with d minus c.",
+      "nonvacuity": "For a positive singleton-supported segment, empty J gives c equal to one and two signs, so the right side has a contribution of two at r equal to zero.",
+      "quantifiers": "The equality covers every family and every admissible r, and the inner sum uses each feasible datum of dimension r once.",
+      "scope_and_credit": "The final sentence of Problem 5.4 asks for formulas. The displayed signed equality is the answer attributed to the fixed TrureTuring theorem.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "When T is empty the contribution is one. Multiple selections of the same coordinate still give that coordinate a single sign.",
+      "clause": "shared_sign",
+      "conclusion": "The exponent is the cardinality of the union of selected coordinates and represents global coordinate signs.",
+      "definitions": "DaiFaceSelected is the union of all selections over the remaining summands, so a repeated coordinate appears once in T.",
+      "dependencies": "Finset.biUnion deduplicates coordinate membership and the upstream signed-face construction uses one global sign function.",
+      "hypotheses": "The sign count enters only for feasible data with d minus c equal to the chosen face dimension.",
+      "nonvacuity": "Two positive summands both supported on the same single coordinate use one shared sign and yield two endpoint choices.",
+      "quantifiers": "The sign assignments in a contribution are functions on the selected coordinates, with one choice at every coordinate in T.",
+      "scope_and_credit": "Shared signs are credited to the TrureTuring formula for face enumeration of the paper’s weighted family.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The formula includes lower-dimensional and point polytopes. The ordinary h-vector of a simple member follows through the usual transform.",
+      "clause": "scope",
+      "conclusion": "The full f-vector follows by adjoining the conventional empty-face coefficient to the stated nonempty counts.",
+      "definitions": "The empty-face coefficient has index minus one and equals one by convention. The theorem counts only nonempty exposed faces.",
+      "dependencies": "The frozen target contains the f-vector equality. The simple-polytope f-to-h transform is a paper consequence outside its Lean signature.",
+      "hypotheses": "The only family hypotheses are nonempty coordinate supports and nonnegative real weights. Simplicity is unrestricted.",
+      "nonvacuity": "A single positive support of three coordinates is admissible and yields the three-dimensional cross-polytope, whose vertices have degree four.",
+      "quantifiers": "Every allowable weighted sum is included, with the coefficient equality quantified over all natural indices up to d.",
+      "scope_and_credit": "Dai and coauthors pose the face-method question and ask for f- and h-vector formulas. TrureTuring proves the registered f-vector formula.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "dbf312b5c1d0afccbbf0de726d21d8cb9e6968976a065522dc3f41438d9778ee",
+  "repository": "lean4human/L4H-20261210-092358-00DF-DaiCrossPolytopeMinkowskiSumFVectors",
+  "reviewer_operation": "site-review-ToGbr0oJgt08JIsYoBZNW0B3o__5wP0M_t2tO8qm09I",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "I checked all mathematical obligations of the registered f-vector part against the frozen manuscript and Target.lean. The source uses Equation (3) for the family, Proposition 3.3 for nonnegative real weights and Proposition 3.2 for dimension after retaining positive summands. The final question of Problem 5.4 supplies the face-enumeration objective, and the pinned TrureTuring theorem supplies the particular formula. The signed data, full vertex set, arc direction, acyclicity, sign convention, actual faces and all allowed affine dimensions appear in both frozen representations. The ordinary h-vector clause and the preceding methodological question retain distinct coordinates.",
+  "source_digest": "5d0913cf24cc757aa9535bf9b1b76954bf01ad9238aea6038997e636665533a1",
+  "target_id": "proposition"
+}
